@@ -36,11 +36,12 @@ class CountdownHoursTest {
         assertEquals("2d 5h", at(-53 * 3600).value)
         assertEquals("Less than 1 hour left", at(3599).description)
     }
-    @Test fun allDayDateUsesLocalMidnightAndToday() {
+    @Test fun allDayDateUsesLocalMidnightAndImmediatelyCountsSinceStart() {
         val date = Instant.parse("2026-09-13T00:00:00Z").toEpochMilli()
         val zone = ZoneId.of("America/Los_Angeles")
         assertEquals("19h", countdownHours(date, true, now, zone).value)
-        assertEquals("Today", countdownHours(date, true, Instant.parse("2026-09-14T06:59:59Z"), zone).value)
+        assertEquals("23h", countdownHours(date, true, Instant.parse("2026-09-14T06:59:59Z"), zone).value)
+        assertEquals("ago", countdownHours(date, true, Instant.parse("2026-09-13T07:00:01Z"), zone).direction)
         assertEquals("1d 0h", countdownHours(date, true, Instant.parse("2026-09-14T07:00:00Z"), zone).value)
     }
     @Test fun daylightSavingUsesElapsedHours() {

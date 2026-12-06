@@ -24,12 +24,15 @@ data class HourCountdown(val days: Long = 0, val hours: Long = 0, val past: Bool
 }
 
 fun countdownHours(beginMillis: Long, allDay: Boolean, now: Instant, zone: ZoneId): HourCountdown {
-    val begin = Instant.ofEpochMilli(beginMillis)
-    val eventDate = begin.atZone(ZoneOffset.UTC).toLocalDate()
-    if (allDay && eventDate == now.atZone(zone).toLocalDate()) return HourCountdown(status = "Today")
-    val target = if (allDay) eventDate.atStartOfDay(zone).toInstant() else begin
+    val target = countdownTarget(beginMillis, allDay, zone)
     val duration = Duration.between(now, target)
     if (duration.isZero) return HourCountdown(status = "Now")
     val hours = duration.abs().toHours()
     return HourCountdown(hours / 24, hours % 24, duration.isNegative, hours == 0L)
+}
+
+/** All-day UTC date encoding represents the first local midnight, never the end date. */
+fun countdownTarget(beginMillis: Long, allDay: Boolean, zone: ZoneId): Instant {
+    val begin = Instant.ofEpochMilli(beginMillis)
+    return if (allDay) begin.atZone(ZoneOffset.UTC).toLocalDate().atStartOfDay(zone).toInstant() else begin
 }

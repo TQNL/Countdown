@@ -2,7 +2,7 @@
 
 A small Android home-screen widget that counts down to an event in your calendar. Android 12 or newer. One widget type, with separate settings for each instance.
 
-[Download the signed APK](https://github.com/TQNL/Countdown/releases/tag/v0.3.2) | [Privacy](PRIVACY.md) | [GNU GPL v3 or later](LICENSE)
+[Download the signed APK](https://github.com/TQNL/Countdown/releases/tag/v0.3.3) | [Privacy](PRIVACY.md) | [GNU GPL v3 or later](LICENSE)
 
 ## Why this exists
 
@@ -27,7 +27,7 @@ No account, ads, analytics, or app-operated cloud service. Calendar sync is hand
 
 ## Install and use
 
-1. Download `countdown-0.3.2.apk` from [Releases](https://github.com/TQNL/Countdown/releases). Android may ask you to allow installation from the browser or file manager you use.
+1. Download `countdown-0.3.3.apk` from [Releases](https://github.com/TQNL/Countdown/releases). Android may ask you to allow installation from the browser or file manager you use.
 2. Open Countdown and allow calendar access.
 3. Add **Countdown** using your launcher's widget picker or the app's **Add widget** button.
 4. Tap **Select event**, choose an event, review display options, and press **Save**.
@@ -37,7 +37,9 @@ In Smart Launcher, keep your finger down from the initial long press while dragg
 
 ## Counting and refresh
 
-Days-only mode compares calendar dates. A timed event that started earlier today shows `<1 day ago`; past dates show `1 day ago`, `2 days ago`, and so on. At the exact start time, timed events show **Now**. Hours mode counts whole elapsed hours, split into 24-hour days; less than an hour is shown as `<1h`. All-day events use their calendar date and show **Today** throughout that local day. Daylight-saving transitions can therefore make the two modes differ.
+Both modes target the event's start instant. All-day events target local midnight at the start of their first date, including multi-day events. They do not target the end date or stay at **Today** after midnight.
+
+Days-only mode shows complete 24-hour days remaining, never rounded up. During the final 24 hours it shows **<1 day left**. Hours mode shows complete hours split into 24-hour days, with **<1h** below one hour. At the start both show **Now**, then switch to **ago**. Daylight-saving changes affect the elapsed duration naturally. Turning hours off does not change the target time.
 
 A recurring event selection refers to one occurrence; it does not automatically roll forward. A changed or deleted occurrence may require reselection. Google Calendar does not expose a compatible event-returning picker on the tested Pixel, so the calendar shortcut does not select an event for you.
 
@@ -57,7 +59,7 @@ For your own signed release, set `COUNTDOWN_KEYSTORE` to your keystore's absolut
 
 ## Status and testing
 
-0.3.2 is an early public release. The signed release was checked on Pixel 9 Pro with Smart Launcher, including opening the selected calendar event from both settings actions. Countdown modes were checked in 0.3.1. Earlier testing covered a Samsung Galaxy A12 (Android 12 / One UI Core 4.1) and Pixel 9 Pro (Android 17 / Smart Launcher 6.6). Build, lint, and 23 unit tests passed before publishing. Long-idle battery behavior and every launcher/font configuration have not been exhaustively tested. Please report reproducible issues with your Android and launcher versions, without private calendar information.
+0.3.3 is an early public release. The signed release was checked on Pixel 9 Pro with Smart Launcher, including the short Toetsweek widget and adjacent narrow widgets. Layout budgeting covers small, tall and wide shapes, large fonts and long counts; dates are omitted when needed to keep the countdown readable. Earlier testing covered a Samsung Galaxy A12 (Android 12 / One UI Core 4.1) and Pixel 9 Pro (Android 17 / Smart Launcher 6.6). Build, lint, and 20 unit tests passed before publishing. Long-idle battery behavior and every launcher/font configuration have not been exhaustively tested. Please report reproducible issues with your Android and launcher versions, without private calendar information.
 
 ## AI disclosure
 

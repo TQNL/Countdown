@@ -1,35 +1,29 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 TQNL and contributors
-
 package dev.countdown.app
-
-import org.junit.Assert.assertEquals
+import org.junit.Assert.*
 import org.junit.Test
-
 class WidgetLayoutTest {
-    @Test fun smallAndAwkwardShapesHaveExplicitLayouts() {
-        assertEquals(WidgetLayout.COMPACT, widgetLayout(70f, 90f))
-        assertEquals(WidgetLayout.TALL, widgetLayout(70f, 240f))
-        assertEquals(WidgetLayout.WIDE, widgetLayout(300f, 90f))
-        assertEquals(WidgetLayout.STANDARD, widgetLayout(170f, 220f))
-        assertEquals(WidgetLayout.COMPACT, widgetLayout(300f, 50f))
+    @Test fun toetsweekDirectionFitsInsideShortMiddleWidget() {
+        val l = countdownTextLayout(174f,94f,1f,1,false,true)
+        assertFalse(l.inline)
+        assertTrue(l.countSize < 30)
+        assertTrue(2*l.padding + 1.5f*(l.titleSize*l.titleLines+l.countSize+l.directionSize) <= 94)
     }
-    @Test fun smartLauncherShortWidgetReservesSpaceForEveryLine() {
-        // Pixel Smart Launcher 2x1: 174x94 dp. TextView lines include font padding.
-        val count = hoursCountFont(174f, 94f, 6, false, true, true)
-        org.junit.Assert.assertTrue(12 + 2 + 1.5f * (13 + count + 11 + 10) <= 94)
-        org.junit.Assert.assertTrue(hoursCountFont(74f, 94f, 6, true, false, true) < count)
-        org.junit.Assert.assertTrue(hoursCountFont(174f, 94f, 6, false, false, true) > count)
+    @Test fun eachShapeReservesRoomForEveryVisibleLine() {
+        for ((w,h) in listOf(74f to 94f,174f to 94f,374f to 94f,74f to 240f,174f to 240f,300f to 50f))
+            for (scale in listOf(1f,1.3f,2f)) for (date in listOf(false,true)) for (direction in listOf(false,true)) {
+                val l=countdownTextLayout(w,h,scale,8,date,direction)
+                val lines=if(l.inline) l.countSize else l.titleSize*l.titleLines+l.countSize+
+                    (if(direction)l.directionSize else 0)+(if(l.showDate)l.dateSize else 0)
+                assertTrue("$w x $h scale $scale",2*l.padding+1.5f*scale*lines<=h)
+                assertTrue(l.countSize>0)
+            }
     }
-    @Test fun largeFontsUseSimplerLayout() {
-        assertEquals(WidgetLayout.COMPACT, widgetLayout(160f, 100f, 1.6f))
-    }
-    @Test fun compactLabelsKeepPastAndFutureDistinct() {
-        assertEquals("14d", compactDays(14))
-        assertEquals("Today", compactDays(0))
-        assertEquals("2d ago", compactDays(-2))
-        assertEquals("1 day left", fullDays(1))
-        assertEquals("1 day ago", fullDays(-1))
-        assertEquals("14 days left", fullDays(14))
+    @Test fun longCountsAndTinyHeightsUseCompactFallbacks() {
+        assertTrue(countdownTextLayout(74f,94f,1f,12,false,true).countSize <
+            countdownTextLayout(174f,94f,1f,1,false,true).countSize)
+        assertTrue(countdownTextLayout(74f,40f,2f,8,true,true).inline)
+        assertFalse(countdownTextLayout(74f,94f,1f,1,true,true).showDate)
+        assertTrue(countdownTextLayout(174f,240f,1f,3,true,true).showDate)
     }
 }

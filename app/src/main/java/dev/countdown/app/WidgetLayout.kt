@@ -3,43 +3,30 @@
 
 package dev.countdown.app
 
-import kotlin.math.abs
+data class CountdownTextLayout(val padding: Int, val titleSize: Int, val titleLines: Int,
+    val countSize: Int, val directionSize: Int, val dateSize: Int, val showDate: Boolean,
+    val inline: Boolean = false)
 
-enum class WidgetLayout { COMPACT, TALL, WIDE, STANDARD }
-
-fun widgetLayout(width: Float, height: Float, fontScale: Float = 1f): WidgetLayout {
-    val w = width / fontScale.coerceAtLeast(1f)
-    val h = height / fontScale.coerceAtLeast(1f)
-    return when {
-        w < 110 && h >= 140 -> WidgetLayout.TALL
-        w < 110 || h < 70 -> WidgetLayout.COMPACT
-        w >= 210 && h < 150 -> WidgetLayout.WIDE
-        else -> WidgetLayout.STANDARD
-    }
-}
-
-fun compactDays(days: Long): String = when {
-    days == 0L -> "Today"
-    days > 0 -> "${days}d"
-    else -> "${abs(days)}d ago"
-}
-
-fun fullDays(days: Long): String = when {
-    days == 0L -> "Today"
-    days > 0 -> "$days ${if (days == 1L) "day" else "days"} left"
-    else -> "${abs(days)} ${if (days == -1L) "day" else "days"} ago"
-}
-
-/** Reserve vertical space for Android TextView font padding as well as the visible glyphs. */
-fun hoursCountFont(width: Float, height: Float, characters: Int, compact: Boolean,
-    showDate: Boolean, hasDirection: Boolean): Int {
-    val short = height < 150f
-    val padding = if (compact || short) 12f else 24f
-    val title = (if (compact) 11 else 13) * (if (short) 1 else 2)
-    val otherText = title + (if (hasDirection) 11 else 0) + (if (showDate) {
-        (if (short) 10 else 12) * (if (width < 110 && !short) 2 else 1)
-    } else 0)
-    val heightLimit = ((height - padding - if (showDate) 2 else 0) / 1.5f - otherText).toInt()
-    val widthLimit = ((width - padding) / (characters.coerceAtLeast(3) * 0.65f)).toInt()
-    return minOf(heightLimit, widthLimit, if (compact || short && showDate) 22 else 28).coerceAtLeast(10)
+/** Budget every line including Android font padding before choosing the count size. */
+fun countdownTextLayout(width: Float, height: Float, scale: Float, characters: Int,
+    requestDate: Boolean, hasDirection: Boolean): CountdownTextLayout {
+    val fontScale = scale.coerceAtLeast(1f)
+    val w = width / fontScale
+    val h = height / fontScale
+    val padding = if (h < 150 || w < 110) 6 else 12
+    val available = (height - 2 * padding) / fontScale
+    val title = if (w < 110) 11 else if (h < 150) 13 else 16
+    val titleLines = if (h >= 170) 2 else 1
+    val direction = if (h < 150) 11 else 13
+    val date = if (h < 150) 10 else 12
+    val other = title * titleLines + if (hasDirection) direction else 0
+    val showDate = requestDate && w >= 115 && available >= 1.5f * (other + date + 14)
+    val remaining = available / 1.5f - other - if (showDate) date else 0
+    val widthLimit = ((width - 2 * padding) / fontScale /
+        (characters.coerceAtLeast(2) * 0.7f)).toInt()
+    val count = minOf(remaining.toInt(), widthLimit, if (h < 150) 28 else 36)
+    val inline = count < 10
+    return CountdownTextLayout(padding, title, titleLines,
+        if (inline) minOf(12, (available / 1.5f).toInt()).coerceAtLeast(1) else count,
+        direction, date, showDate && !inline, inline)
 }

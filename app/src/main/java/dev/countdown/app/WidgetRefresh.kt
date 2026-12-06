@@ -38,7 +38,7 @@ class CountdownApplication : Application() {
             override fun onReceive(context: Context, intent: Intent) {
                 if (!(getSystemService(POWER_SERVICE) as PowerManager).isInteractive) return
                 scope.launch {
-                    // Days-only timed events also change from Today to ago at their start.
+                    // Both display modes change direction at the event start.
                     if (WidgetStore.ids(this@CountdownApplication).isNotEmpty())
                         refreshWidgets(this@CountdownApplication)
                 }
