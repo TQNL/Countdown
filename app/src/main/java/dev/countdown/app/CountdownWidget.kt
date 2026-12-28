@@ -51,7 +51,8 @@ private suspend fun widgetData(context: Context, id: Int): WidgetData = withCont
     val repository = CalendarRepository(context)
     val access = repository.hasAccess()
     val result = runCatching { if (access && selection != null) repository.resolve(selection, id) else null }
-    WidgetData(selection, access, result.getOrNull(), result.isFailure)
+    val stillAllowed = access && repository.hasAccess()
+    WidgetData(selection, stillAllowed, result.getOrNull()?.takeIf { stillAllowed }, result.isFailure)
 }
 
 class CountdownWidget : GlanceAppWidget() {
@@ -74,7 +75,7 @@ class CountdownWidget : GlanceAppWidget() {
             !access -> "Allow calendar access"
             selection == null -> "Select event"
             failed -> "Calendar unavailable"
-            event == null -> "Event removed"
+            event == null -> "Event unavailable"
             else -> null
         }
             val size = LocalSize.current
@@ -101,8 +102,9 @@ class CountdownWidget : GlanceAppWidget() {
                 if (event == null) {
                     Label(status.orEmpty(), 12, 2)
                 } else if (textLayout.inline) {
-                    Label(if (hour != null) "${hour.value} ${hour.direction}" else day!!.compact,
-                        textLayout.countSize, 1, true)
+                    val inline = inlineCountdown(value, direction, hour != null, textLayout.countSize,
+                        size.width.value - 2 * textLayout.padding, context.resources.configuration.fontScale)
+                    Label(inline.first, inline.second, 1, true)
                 } else {
                     Label(event.title, textLayout.titleSize, textLayout.titleLines)
                     Label(value, textLayout.countSize, 1, true)

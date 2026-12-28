@@ -26,4 +26,12 @@ class WidgetLayoutTest {
         assertFalse(countdownTextLayout(74f,94f,1f,1,true,true).showDate)
         assertTrue(countdownTextLayout(174f,240f,1f,3,true,true).showDate)
     }
+    @Test fun inlineTextBudgetsDirectionAndKeepsPastDistinct() {
+        assertEquals("7d 13h ago", inlineCountdown("7d 13h", "ago", true, 12, 150f, 1f).first)
+        val (text, size) = inlineCountdown("7d 13h", "ago", true, 12, 62f, 2f)
+        assertEquals("−7d13h", text)
+        assertTrue(text.length * size * 0.7f * 2 <= 62)
+        assertEquals("<1d", inlineCountdown("<1", "day left", false, 12, 62f, 2f).first)
+        assertEquals("Now", inlineCountdown("Now", "", false, 12, 62f, 2f).first)
+    }
 }

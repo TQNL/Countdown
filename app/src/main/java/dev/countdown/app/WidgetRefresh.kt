@@ -13,7 +13,6 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.CalendarContract
-import androidx.glance.appwidget.updateAll
 import androidx.work.*
 import kotlinx.coroutines.*
 import java.util.concurrent.TimeUnit
@@ -46,7 +45,12 @@ class CountdownApplication : Application() {
         }, IntentFilter().apply { addAction(Intent.ACTION_TIME_TICK); addAction(Intent.ACTION_SCREEN_ON) })
     }
     @Synchronized fun observeCalendars() {
-        if (observing || !CalendarRepository(this).hasAccess()) return
+        if (!CalendarRepository(this).hasAccess()) {
+            if (observing) contentResolver.unregisterContentObserver(observer)
+            observing = false
+            return
+        }
+        if (observing) return
         try {
             contentResolver.registerContentObserver(CalendarContract.CONTENT_URI, true, observer)
             observing = true
@@ -62,8 +66,15 @@ fun scheduleRefresh(context: Context) {
     val manager = WorkManager.getInstance(context)
     manager.enqueueUniquePeriodicWork("countdown-periodic", ExistingPeriodicWorkPolicy.KEEP,
         PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES).build())
+    ensureCalendarWatch(context)
+}
+
+private fun ensureCalendarWatch(context: Context) {
+    val manager = WorkManager.getInstance(context)
     if (CalendarRepository(context).hasAccess()) {
         manager.enqueueUniqueWork("countdown-calendar-watch", ExistingWorkPolicy.KEEP, calendarWatch())
+    } else {
+        manager.cancelUniqueWork("countdown-calendar-watch")
     }
 }
 
@@ -76,6 +87,8 @@ private fun calendarWatch() = OneTimeWorkRequestBuilder<CalendarWatchWorker>().s
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         if (WidgetStore.ids(applicationContext).isEmpty()) return Result.success()
+        // KEEP repairs a failed one-shot chain without duplicating a pending watch.
+        ensureCalendarWatch(applicationContext)
         refreshWidgets(applicationContext)
         return Result.success()
     }
@@ -85,7 +98,7 @@ class CalendarWatchWorker(context: Context, params: WorkerParameters) : Coroutin
     override suspend fun doWork(): Result {
         if (WidgetStore.ids(applicationContext).isEmpty()) return Result.success()
         refreshWidgets(applicationContext)
-        if (CalendarRepository(applicationContext).hasAccess()) {
+        if (CalendarRepository(applicationContext).hasAccess() && WidgetStore.ids(applicationContext).isNotEmpty()) {
             WorkManager.getInstance(applicationContext).enqueueUniqueWork("countdown-calendar-watch",
                 ExistingWorkPolicy.APPEND_OR_REPLACE, calendarWatch())
         }

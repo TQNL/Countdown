@@ -255,7 +255,7 @@ class MainActivity : ComponentActivity() {
             if (draft != null) {
                 val updated = withContext(Dispatchers.IO) {
                     runCatching { CalendarRepository(this@MainActivity).resolve(
-                        WidgetSelection(draft.id, draft.begin, draft.recurring, showDate, showHours)) }.getOrNull()
+                        WidgetSelection(draft.id, draft.begin, draft.recurring, showDate, showHours).resolved(draft)) }.getOrNull()
                 }
                 if (draftEvent == draft && updated != null) draftEvent = updated
             }
@@ -282,7 +282,11 @@ class MainActivity : ComponentActivity() {
                         today.plusYears(years.toLong()).atStartOfDay(zone).toInstant().toEpochMilli(), search, calendarId)
                 }
             }
-            result.onSuccess { (c, e) -> calendars = c; events = e }
+            result.onSuccess { (c, e) ->
+                calendars = c
+                if (calendarId != null && c.none { it.id == calendarId }) calendarId = null
+                events = e
+            }
                 .onFailure { error = "Could not read calendars. Check calendar access and try again."; events = emptyList() }
             loading = false
         }

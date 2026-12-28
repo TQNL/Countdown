@@ -30,3 +30,20 @@ fun countdownTextLayout(width: Float, height: Float, scale: Float, characters: I
         if (inline) minOf(12, (available / 1.5f).toInt()).coerceAtLeast(1) else count,
         direction, date, showDate && !inline, inline)
 }
+
+/** In a single line the direction consumes width too. Keep "ago" unless only a sign fits. */
+internal fun inlineCountdown(value: String, direction: String, hours: Boolean, maxSize: Int,
+    width: Float, scale: Float): Pair<String, Int> {
+    val amount = if (hours || direction.isEmpty()) value else "${value}d"
+    val past = direction.endsWith("ago")
+    val full = when {
+        past -> "$amount ago"
+        hours && direction.isNotEmpty() -> "$amount left"
+        else -> amount
+    }
+    fun fit(text: String) = (width / scale.coerceAtLeast(1f) / (0.7f * text.length.coerceAtLeast(1)))
+        .toInt().coerceIn(1, maxSize)
+    if (fit(full) >= 9) return full to fit(full)
+    val compact = (if (past) "−" else "") + amount.replace(" ", "")
+    return compact to fit(compact)
+}
