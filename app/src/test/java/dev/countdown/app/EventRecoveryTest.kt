@@ -71,4 +71,16 @@ class EventRecoveryTest {
         assertNull(resolveEvent(saved, { null },
             { _, _ -> listOf(event.copy(originalInstance = 400, syncId = "sibling")) }, { _, _ -> null }))
     }
+
+    @Test fun crossAccountUidRecoveryDropsOldProviderKey() {
+        val replacement = event.copy(accountName = "other", syncId = null)
+        val recovered = resolveEvent(saved, { null }, { _, _ -> listOf(replacement) }, { _, _ -> null })!!
+        assertNull(saved.resolved(recovered).syncId)
+        assertEquals("u", saved.resolved(recovered).uid2445)
+    }
+
+    @Test fun recycledIdForSiblingExceptionIsNotADirectHit() {
+        val sibling = event.copy(id = saved.eventId, syncId = "sibling", originalInstance = 400)
+        assertEquals(event, resolveEvent(saved, { sibling }, { _, _ -> listOf(event) }, { _, _ -> null }))
+    }
 }

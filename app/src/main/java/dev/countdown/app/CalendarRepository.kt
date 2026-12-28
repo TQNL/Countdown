@@ -128,6 +128,9 @@ internal fun resolveEvent(
 ): CalendarEvent? = with(selection) {
     fun CalendarEvent.syncMatches() = syncId != null && syncId == selection.syncId
     fun CalendarEvent.uidMatches() = uid2445 != null && uid2445 == selection.uid2445
+    // Exceptions can share a UID with every occurrence in a series.
+    fun CalendarEvent.matchesIdentity() = syncMatches() ||
+        (uidMatches() && (originalInstance == null || begin == selection.begin))
     fun CalendarEvent.resolveTime(): CalendarEvent? = when {
         recurring -> instance(this, selection.begin)
         selection.recurring -> null
@@ -136,16 +139,14 @@ internal fun resolveEvent(
 
     val direct = byId(eventId)
     if (direct != null && (accountName == null || accountName == direct.accountName) &&
-        (syncId == null && uid2445 == null || direct.syncMatches() || direct.uidMatches())) {
+        (syncId == null && uid2445 == null || direct.matchesIdentity())) {
         direct.resolveTime()?.let { return it }
     }
 
     val keys = listOfNotNull(syncId?.let { "_sync_id" to it }, uid2445?.let { "uid2445" to it })
     if (keys.isEmpty()) return null
     val candidates = byIdentity(keys.joinToString(" OR ") { "${it.first} = ?" }, keys.map { it.second })
-        .filter { (it.id != direct?.id || accountName != direct.accountName) && (it.syncMatches() || it.uidMatches()) }
-        // Exceptions can share the UID of the entire series.
-        .filter { it.originalInstance == null || it.syncMatches() || it.begin == begin }
+        .filter { it.matchesIdentity() && (it.id != direct?.id || accountName != direct.accountName) }
         .sortedWith(compareByDescending<CalendarEvent> { accountName != null && it.accountName == accountName }
             .thenByDescending { it.syncMatches() && it.uidMatches() }
             .thenByDescending { it.syncMatches() }

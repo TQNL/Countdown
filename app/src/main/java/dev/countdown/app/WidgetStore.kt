@@ -17,7 +17,9 @@ data class WidgetSelection(
 
     fun resolved(event: CalendarEvent) = copy(
         eventId = event.id, begin = event.begin, recurring = event.recurring,
-        syncId = event.syncId ?: syncId, uid2445 = event.uid2445 ?: uid2445,
+        // A sync ID belongs to its provider account. Never carry it to another account.
+        syncId = event.syncId ?: syncId?.takeIf { event.accountName == null || accountName == event.accountName },
+        uid2445 = event.uid2445 ?: uid2445,
         accountName = event.accountName ?: accountName
     )
 
