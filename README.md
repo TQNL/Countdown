@@ -2,7 +2,7 @@
 
 A small Android home-screen widget that counts down to an event in your calendar. Android 12 or newer. One widget type, with separate settings for each instance.
 
-[Download the signed APK](https://github.com/TQNL/Countdown/releases/tag/v0.3.3) | [Privacy](PRIVACY.md) | [GNU GPL v3 or later](LICENSE)
+[Published APKs](https://github.com/TQNL/Countdown/releases) | [Privacy](PRIVACY.md) | [GNU GPL v3 or later](LICENSE)
 
 ## Why this exists
 
@@ -13,7 +13,7 @@ The idea was simple: pick a calendar event, put its countdown on the home screen
 ## What it does
 
 - Select events from Android's shared calendar database; search by title or filter by calendar.
-- Show calendar days, or enable **Show hours** for days and whole hours.
+- Show complete 24-hour days, or enable **Show hours** for days and whole hours.
 - Optionally show the date when space allows.
 - Resize from 1x1 to larger shapes; follow the phone's light or dark theme.
 - Name widget instances and configure each one separately.
@@ -27,7 +27,7 @@ No account, ads, analytics, or app-operated cloud service. Calendar sync is hand
 
 ## Install and use
 
-1. Download `countdown-0.3.3.apk` from [Releases](https://github.com/TQNL/Countdown/releases). Android may ask you to allow installation from the browser or file manager you use.
+1. Download the signed APK for your chosen version from [Releases](https://github.com/TQNL/Countdown/releases). Android may ask you to allow installation from the browser or file manager you use.
 2. Open Countdown and allow calendar access.
 3. Add **Countdown** using your launcher's widget picker or the app's **Add widget** button.
 4. Tap **Select event**, choose an event, review display options, and press **Save**.
@@ -41,7 +41,7 @@ Both modes target the event's start instant. All-day events target local midnigh
 
 Days-only mode shows complete 24-hour days remaining, never rounded up. During the final 24 hours it shows **<1 day left**. Hours mode shows complete hours split into 24-hour days, with **<1h** below one hour. At the start both show **Now**, then switch to **ago**. Daylight-saving changes affect the elapsed duration naturally. Turning hours off does not change the target time.
 
-In the development version, Countdown remembers available sync IDs, iCalendar UIDs and calendar account names on device. After a resync it checks the saved account first, then other calendars. Older widgets need one successful refresh before this can work. Events without a stable identifier may need to be selected again.
+Countdown remembers available sync IDs, iCalendar UIDs and calendar account names on device. After a resync it checks the saved account first, then other calendars. Older widgets need one successful refresh before this can work. Events without a stable identifier may need to be selected again.
 
 A recurring event selection refers to one occurrence; it does not automatically roll forward. A changed or deleted occurrence may require reselection. Google Calendar does not expose a compatible event-returning picker on the tested Pixel, so the calendar shortcut does not select an event for you.
 
@@ -61,7 +61,9 @@ For your own signed release, set `COUNTDOWN_KEYSTORE` to your keystore's absolut
 
 ## Status and testing
 
-0.3.3 is an early public release. The signed release was checked on Pixel 9 Pro with Smart Launcher, including the short Toetsweek widget and adjacent narrow widgets. Layout budgeting covers small, tall and wide shapes, large fonts and long counts; dates are omitted when needed to keep the countdown readable. Earlier testing covered a Samsung Galaxy A12 (Android 12 / One UI Core 4.1) and Pixel 9 Pro (Android 17 / Smart Launcher 6.6). Build, lint, and 20 unit tests passed before publishing. Long-idle battery behavior and every launcher/font configuration have not been exhaustively tested. Please report reproducible issues with your Android and launcher versions, without private calendar information.
+Version 0.3.4 was tested on a Pixel 9 Pro with Smart Launcher. An in-place upgrade from 0.3.3 migrated disposable selections, including a synced event and a recurring all-day occurrence. Recreating events with new row IDs in a separate local calendar tested recovery without resetting any accounts. All 29 unit tests passed in debug and release configurations. Lint reported no errors.
+
+Earlier testing covered Android 12 on a Samsung Galaxy A12. Calendar providers vary in which identifiers they supply. If an event was already missing before upgrading, select it again in widget settings. Please report reproducible issues with your Android and launcher versions, without private calendar information.
 
 ## AI disclosure
 
