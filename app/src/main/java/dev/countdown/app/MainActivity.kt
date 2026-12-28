@@ -188,7 +188,7 @@ class MainActivity : ComponentActivity() {
                         WidgetStore.ids(this@MainActivity).map { id ->
                             val selected = store.read(id)
                             val label = if (selected == null) "Select event" else
-                                runCatching { repository.resolve(selected)?.let { "${it.title}\n${it.dateLabel()} · ${it.calendarName}" } }
+                                runCatching { repository.resolve(selected, id)?.let { "${it.title}\n${it.dateLabel()} · ${it.calendarName}" } }
                                     .getOrNull().orEmpty().ifBlank { "Event unavailable · select another event" }
                             WidgetSummary(id, store.name(id), label)
                         }
@@ -248,7 +248,7 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(id, refresh) {
             currentLoading = selection != null
             currentEvent = withContext(Dispatchers.IO) {
-                runCatching { selection?.let { CalendarRepository(this@MainActivity).resolve(it) } }.getOrNull()
+                runCatching { selection?.let { CalendarRepository(this@MainActivity).resolve(it, id) } }.getOrNull()
             }
             // A newly picked event may be edited before the widget settings are saved.
             val draft = draftEvent
@@ -387,7 +387,7 @@ class MainActivity : ComponentActivity() {
                     Text(date.format(dateFormat), Modifier.padding(top = 16.dp, bottom = 8.dp), style = MaterialTheme.typography.labelLarge)
                 }
                 items(datedEvents, key = { "${it.id}-${it.begin}" }) { event ->
-                    val isCurrent = draftEvent?.let { it.id == event.id && (!it.recurring || it.begin == event.begin) }
+                    val isCurrent = (draftEvent ?: currentEvent)?.let { it.id == event.id && (!it.recurring || it.begin == event.begin) }
                         ?: (selection?.matches(event) == true)
                     Surface(color = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
                         shape = MaterialTheme.shapes.small) {

@@ -41,6 +41,8 @@ Both modes target the event's start instant. All-day events target local midnigh
 
 Days-only mode shows complete 24-hour days remaining, never rounded up. During the final 24 hours it shows **<1 day left**. Hours mode shows complete hours split into 24-hour days, with **<1h** below one hour. At the start both show **Now**, then switch to **ago**. Daylight-saving changes affect the elapsed duration naturally. Turning hours off does not change the target time.
 
+In the development version, Countdown remembers available sync IDs, iCalendar UIDs and calendar account names on device. After a resync it checks the saved account first, then other calendars. Older widgets need one successful refresh before this can work. Events without a stable identifier may need to be selected again.
+
 A recurring event selection refers to one occurrence; it does not automatically roll forward. A changed or deleted occurrence may require reselection. Google Calendar does not expose a compatible event-returning picker on the tested Pixel, so the calendar shortcut does not select an event for you.
 
 Calendar observers, WorkManager, and system clock/date broadcasts request updates. Both modes also refresh on minute ticks while the app process is alive and the screen is interactive. Android may delay background work, so exact update timing after long idle periods is not guaranteed. No exact-alarm or battery-exemption permission is requested.

@@ -1,6 +1,6 @@
 # Privacy
 
-Countdown (`io.github.tqnl.countdown`) reads events from Android Calendar Provider after you grant calendar access. It uses event titles, dates, times, and calendar names to let you select events and display countdowns. Selected event identifiers, occurrence times, widget names, and display preferences are stored locally on the device.
+Countdown (`io.github.tqnl.countdown`) reads events from Android Calendar Provider after you grant calendar access. It uses event titles, dates, times, and calendar names to let you select events and display countdowns. Selected event identifiers (including sync ID, iCalendar UID and calendar account name when available), occurrence times, widget names, and display preferences are stored locally on the device.
 
 Countdown does not operate a server, include advertising or analytics, or transmit your calendar to its developer. The release does not request Internet access. Your calendar app and account provider may sync events independently under their own privacy policies.
 

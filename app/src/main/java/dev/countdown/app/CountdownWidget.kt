@@ -50,7 +50,7 @@ private suspend fun widgetData(context: Context, id: Int): WidgetData = withCont
     val selection = WidgetStore(context).read(id)
     val repository = CalendarRepository(context)
     val access = repository.hasAccess()
-    val result = runCatching { if (access && selection != null) repository.resolve(selection) else null }
+    val result = runCatching { if (access && selection != null) repository.resolve(selection, id) else null }
     WidgetData(selection, access, result.getOrNull(), result.isFailure)
 }
 

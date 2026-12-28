@@ -21,7 +21,7 @@ class EventActivity : ComponentActivity() {
             val event = withContext(Dispatchers.IO) {
                 val repository = CalendarRepository(this@EventActivity)
                 if (!WidgetStore.owns(this@EventActivity, id) || !repository.hasAccess()) null
-                else runCatching { WidgetStore(this@EventActivity).read(id)?.let { repository.resolve(it) } }.getOrNull()
+                else runCatching { WidgetStore(this@EventActivity).read(id)?.let { repository.resolve(it, id) } }.getOrNull()
             }
             val setup = Intent(this@EventActivity, MainActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             if (event == null) startActivity(setup)
